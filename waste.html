@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wasteful Site</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Orbitron', monospace; cursor: none; }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(45deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+    background-size: 600% 600%;
+    animation: bg 1s linear infinite;
+    opacity: 0.2;
+    z-index: -1;
+  }
+  @keyframes bg { 0%{background-position:0% 0%} 100%{background-position:600% 600%} }
+
+  @keyframes rainbow {
+    0%  { color:#f00; text-shadow:0 0 20px #f00; }
+    33% { color:#0ff; text-shadow:0 0 20px #0ff; }
+    66% { color:#0f0; text-shadow:0 0 20px #0f0; }
+    100%{ color:#f00; text-shadow:0 0 20px #f00; }
+  }
+  @keyframes flicker { 0%,88%,90%,100%{opacity:1} 89%{opacity:0.1} }
+  @keyframes bob { from{transform:translateY(0)} to{transform:translateY(-6px)} }
+  @keyframes cursor-anim {
+    from { border-color:#f0f; box-shadow:0 0 10px #f0f; }
+    to   { border-color:#0ff; box-shadow:0 0 22px #0ff; }
+  }
+  @keyframes rise {
+    from { transform:translateY(100vh); opacity:.9; }
+    to   { transform:translateY(-40px); opacity:0; }
+  }
+  @keyframes footer-pulse { from{color:#f00} to{color:#0ff} }
+
+  .rainbow  { animation: rainbow 0.6s linear infinite; }
+  .flicker  { animation: flicker 3s infinite; }
+  .bob      { animation: bob 2s ease-in-out infinite alternate; }
+  .fp       { animation: footer-pulse 1s ease-in-out infinite alternate; }
+
+  #cursor {
+    position: fixed;
+    width: 24px; height: 24px;
+    border: 2px solid #f0f;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    animation: cursor-anim 0.5s linear infinite;
+  }
+
+  .particle {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    animation: rise var(--d) linear var(--del) infinite;
+  }
+</style>
+</head>
+<body class="bg-black text-white min-h-screen">
+
+<div id="cursor"></div>
+<div id="particles" class="fixed inset-0 pointer-events-none z-0"></div>
+
+<header class="relative z-10 text-center px-8 py-12 border-b border-gray-800">
+  <h1 class="rainbow text-5xl font-black tracking-widest">WASTEFUL SITE</h1>
+</header>
+
+<main class="relative z-10 max-w-xl mx-auto px-8 py-12">
+
+  <div class="border border-gray-700 rounded-lg overflow-hidden mb-8 bg-black/70">
+    <div class="px-4 py-3 border-b border-gray-800 text-xs tracking-widest text-fuchsia-400" style="text-shadow:0 0 8px #f0f">
+      ⚡ LIVE WASTE METER
+    </div>
+    <div class="divide-y divide-gray-900">
+      <div class="flex justify-between px-4 py-2 text-sm font-mono">
+        <span class="text-gray-500">DOM nodes</span>
+        <span id="w-dom" class="text-yellow-300">—</span>
+      </div>
+      <div class="flex justify-between px-4 py-2 text-sm font-mono">
+        <span class="text-gray-500">CSS animations running</span>
+        <span id="w-anim" class="text-yellow-300">—</span>
+      </div>
+      <div class="flex justify-between px-4 py-2 text-sm font-mono">
+        <span class="text-gray-500">setInterval calls/sec</span>
+        <span id="w-ops" class="text-yellow-300">—</span>
+      </div>
+      <div class="flex justify-between px-4 py-2 text-sm font-mono">
+        <span class="text-gray-500">Est. power draw</span>
+        <span id="w-mw" class="text-yellow-300">—</span>
+      </div>
+      <div class="flex justify-between px-4 py-2 text-sm font-mono">
+        <span class="text-gray-500">Seconds on page</span>
+        <span id="w-time" class="text-yellow-300">0s</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="bob font-sans text-sm leading-relaxed text-gray-400">
+    This site is wasteful because it includes a black background with rainbow-cycling title, 150 floating DOM particles, and spinning custom cursor
+  </p>
+
+</main>
+
+<footer class="fp relative z-10 text-center py-5 text-xs tracking-widest border-t border-gray-900">
+  NO REGRETS · MAXIMUM POWER
+</footer>
+
+<script>
+  const cur = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top  = e.clientY + 'px';
+    void cur.offsetWidth;
+  });
+
+  const pf = document.getElementById('particles');
+  const C = ['#f00','#ff0','#0f0','#0ff','#f0f'];
+  for (let i = 0; i < 150; i++) {
+    const el = document.createElement('div');
+    el.className = 'particle';
+    const c = C[i % C.length];
+    el.style.cssText = `left:${Math.random()*100}%;--d:${(2+Math.random()*5).toFixed(1)}s;--del:-${(Math.random()*5).toFixed(1)}s;background:${c};box-shadow:0 0 5px ${c}`;
+    pf.appendChild(el);
+  }
+
+  let ops = 0;
+  const t0 = Date.now();
+  setInterval(() => {
+    ops++;
+    const dom = document.querySelectorAll('*').length;
+    const mw  = (185 + Math.sin(Date.now()/300)*12).toFixed(1);
+    document.getElementById('w-dom').textContent  = dom;
+    document.getElementById('w-anim').textContent = '150+';
+    document.getElementById('w-ops').textContent  = ops * 60;
+    document.getElementById('w-mw').textContent   = mw + ' mW';
+    document.getElementById('w-time').textContent = Math.floor((Date.now()-t0)/1000) + 's';
+    ops = 0;
+  }, 1000/60);
+</script>
+</body>
+</html>
